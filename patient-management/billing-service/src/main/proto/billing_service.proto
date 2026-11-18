@@ -1,19 +1,44 @@
+// This .proto file defines a gRPC contract
+// for creating a billing account.
+// It specifies the service method, request data, and response data that can be shared between microservices.
+
 syntax = "proto3";
 
 option java_multiple_files = true;
+
+// Places the generated Java classes inside the "billing" package.
 option java_package = "billing";
 
+// Defines a gRPC service named BillingService.
 service BillingService {
+
+  // Defines a remote procedure called CreateBillingAccount.
+  // It accepts a BillingRequest object and returns a BillingResponse object.
+  // Other services, such as Patient Service, can call this method remotely.
   rpc CreateBillingAccount (BillingRequest) returns (BillingResponse);
 }
 
+// Defines the request message sent when creating a billing account.
 message BillingRequest {
+
+  // Patient's unique identifier.
+  // The number 1 is the field number used in the serialized protobuf data.
   string patientId = 1;
+
+  // The number 2 uniquely identifies this field in the message.
   string name = 2;
+
+  // The number 3 uniquely identifies this field in the message.
   string email = 3;
 }
 
+// Defines the response message returned after processing the request.
 message BillingResponse {
+
+  // Unique identifier assigned to the newly created billing account.
   string accountId = 1;
+
+  // Indicates the result or current state of the operation.
+  // For example: "SUCCESS", "FAILED", or "PENDING".
   string status = 2;
 }
