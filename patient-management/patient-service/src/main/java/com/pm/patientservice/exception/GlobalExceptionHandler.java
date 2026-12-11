@@ -2,6 +2,7 @@ package com.pm.patientservice.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -49,5 +50,15 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new HashMap<>();
         errors.put("message", "Patient not found!");
         return ResponseEntity.badRequest().body(errors);
+    }
+
+    // Billing service is down / misconfigured: tell the client it is a temporary server-side problem.
+    @ExceptionHandler(BillingServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleBillingServiceUnavailableException(BillingServiceUnavailableException ex) {
+        log.error("Billing service unavailable: {}", ex.getMessage());
+
+        Map<String, String> errors = new HashMap<>();
+        errors.put("message", "Billing service is currently unavailable, please try again later");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(errors);
     }
 }
