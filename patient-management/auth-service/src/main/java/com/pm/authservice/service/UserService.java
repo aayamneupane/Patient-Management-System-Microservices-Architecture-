@@ -14,6 +14,7 @@ public class UserService {
     this.userRepository = userRepository;
   }
   
+  // Thin wrapper around the repository; empty Optional when no user has this email.
   public Optional<User> findByEmail(String email) {
     return userRepository.findByEmail(email);
   }

@@ -21,6 +21,8 @@ public class AuthService {
     this.jwtUtil = jwtUtil;
   }
 
+  // Looks up the user by email, checks the password against the stored BCrypt hash,
+  // and returns a JWT if both succeed. Empty Optional = login failed.
   public Optional<String> authenticate(LoginRequestDTO loginRequestDTO) {
     Optional<String> token = userService.findByEmail(loginRequestDTO.getEmail())
         .filter(u -> passwordEncoder.matches(loginRequestDTO.getPassword(),
@@ -30,6 +32,7 @@ public class AuthService {
     return token;
   }
 
+  // Converts JwtUtil's exception-based check into a simple true/false.
   public boolean validateToken(String token) {
     try {
       jwtUtil.validateToken(token);

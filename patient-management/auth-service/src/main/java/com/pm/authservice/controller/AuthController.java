@@ -22,6 +22,8 @@ public class AuthController {
     this.authService = authService;
   }
 
+  // POST /login: 200 + JWT if email/password match, otherwise 401 (same answer for unknown email
+  // and wrong password, so callers cannot tell which accounts exist).
   @Operation(summary = "Generate token on user login")
   @PostMapping("/login")
   public ResponseEntity<LoginResponseDTO> login(
@@ -37,12 +39,14 @@ public class AuthController {
     return ResponseEntity.ok(new LoginResponseDTO(token));
   }
 
+  // GET /validate: other services (or a gateway) call this with "Authorization: Bearer <token>".
+  // 200 = token is valid, 401 = header missing/malformed or token invalid/expired.
   @Operation(summary = "Validate Token")
   @GetMapping("/validate")
   public ResponseEntity<Void> validateToken(
       @RequestHeader(value = "Authorization", required = false) String authHeader) {
 
-    // Authorization: Bearer <token>
+    // Header looks like "Bearer <token>"; substring(7) strips the 7-character "Bearer " prefix.
     if(authHeader == null || !authHeader.startsWith("Bearer ")) {
       return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }

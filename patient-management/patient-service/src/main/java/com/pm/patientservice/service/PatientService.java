@@ -32,6 +32,7 @@ public class PatientService {
         this.kafkaProducer = kafkaProducer;
     }
 
+    // Returns every patient, converted to response DTOs so the JPA entity never leaks to the API.
     public List<PatientResponseDTO> getPatients() {
         List<Patient> patients = patientRepository.findAll();
         return patients.stream().map(PatientMapper::toDTO).toList();
@@ -62,6 +63,7 @@ public class PatientService {
         return PatientMapper.toDTO(newPatient);
     }
 
+    // Updates an existing patient. The email may stay the same, but must not belong to a *different* patient.
     public PatientResponseDTO updatePatient(UUID id, PatientRequestDTO patientRequestDTO) {
         Patient patient = patientRepository.findById(id).orElseThrow(() -> new PatientNotFoundException("Patient not found with ID: " + id));
 
@@ -78,7 +80,7 @@ public class PatientService {
         return PatientMapper.toDTO(updatedPatient);
     }
 
-    // To Delete a patient
+    // Deletes a patient by id. Note: no existence check, and no Kafka event is published for deletes.
     public void deletePatient(UUID id) {
         patientRepository.deleteById(id);
     }

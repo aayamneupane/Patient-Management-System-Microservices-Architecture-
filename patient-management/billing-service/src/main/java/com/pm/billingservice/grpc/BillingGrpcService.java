@@ -7,17 +7,18 @@ import net.devh.boot.grpc.server.service.GrpcService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+// gRPC server side: implements the BillingService defined in the .proto file (listens on port 9001).
+// @GrpcService registers it with the grpc-spring-boot-starter server.
 @GrpcService
 public class BillingGrpcService extends BillingServiceImplBase {
     private static final Logger log = LoggerFactory.getLogger(BillingGrpcService.class);
 
-    @Override
-
     /* Creates a billing account using the provided request.
      *
      * @param billingRequest the details needed to create the billing account
-     * @param responseObserver the observer used to return the response or report an error
+     * @param responseObserver gRPC replies through this callback instead of a return value
      */
+    @Override
     public void createBillingAccount(billing.BillingRequest billingRequest,
      StreamObserver<billing.BillingResponse> responseObserver) {
         log.info("createBillingAccount request received {}", billingRequest.toString());
